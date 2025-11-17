@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Anmou — Digital Accounts & Games</title>
+<style>
+:root{
+  --bg:#0b0d10; --card:#0f1113; --muted:#9aa3ad; --text:#e6eef3;
+  --accent:#6ee7b7; --accent2:#9b6bff; --radius:12px; --container:1200px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.wrap{max-width:var(--container);margin:24px auto;padding:16px}
+.header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:800;color:#021}
+.controls{display:flex;gap:8px;align-items:center}
+.btn{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:8px;color:var(--text);cursor:pointer;font-weight:600}
+.btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#041;border:none}
+.hero{display:flex;gap:18px;align-items:center;margin:18px 0;padding:18px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent)}
+.hero-left{flex:1}
+.hero-right{width:300px}
+.searchbar{display:flex;gap:8px;margin-top:12px}
+input.search{flex:1;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--text)}
+main{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+@media(max-width:980px){main{grid-template-columns:1fr} .hero-right{display:none}}
+.card{background:var(--card);padding:14px;border-radius:10px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.offer{display:flex;gap:12px;align-items:center;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);transition:transform .12s, box-shadow .12s}
+.offer:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(0,0,0,0.5)}
+.thumb{width:92px;height:64px;border-radius:8px;background-size:cover;background-position:center;flex:0 0 92px}
+.meta h3{margin:0;font-size:16px}
+.meta p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.price{font-weight:800;font-size:15px;color:var(--accent)}
+.small{font-size:13px;color:var(--muted)}
+.float-contact{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:10px;z-index:60}
+.circle{width:56px;height:56px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:20px;color:white;text-decoration:none;box-shadow:0 12px 30px rgba(0,0,0,0.35)}
+.wh{background:#25D366}
+.ig{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)}
+.modal-back{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:90}
+.modal{width:min(680px,94%);border-radius:10px;padding:18px;background:var(--card)}
+.tag{display:inline-block;padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.02);font-size:12px;color:var(--muted);margin-right:6px;margin-bottom:6px}
+footer{margin-top:20px;text-align:center;color:var(--muted);font-size:13px;padding-bottom:40px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="brand">
+      <div class="logo">An</div>
+      <div>
+        <h1 id="siteTitle">Anmou — Digital Accounts & Games</h1>
+        <div class="small" id="siteLead">Curated offers. Fast delivery. Contact via WhatsApp or Instagram.</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <a class="btn ghost" href="admin.html" title="Admin">Admin</a>
+      <button class="btn" id="themeToggle">Toggle Theme</button>
+    </div>
+  </div>
+
+  <div class="hero card">
+    <div class="hero-left">
+      <h2 id="heroTitle">Exclusive Offers — Digital Accounts & Games</h2>
+      <div class="small" id="heroLead">Choose a product and contact us for instant delivery.</div>
+      <div class="searchbar">
+        <input class="search" id="search" placeholder="Search products, e.g., Steam, FIFA, diamonds..." />
+        <button class="btn primary" id="filterBtn">Search</button>
+      </div>
+      <div style="margin-top:12px" id="tags">
+        <span class="tag" data-filter="">All</span>
+        <span class="tag" data-filter="Steam">Steam</span>
+        <span class="tag" data-filter="Playstation">Playstation / Xbox</span>
+        <span class="tag" data-filter="PC">PC Games</span>
+        <span class="tag" data-filter="Topup">Top-ups</span>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="card">
+        <h3 style="margin:0">Quick Contact</h3>
+        <div class="small" style="margin-top:8px" id="whText">WhatsApp: +212 771961072</div>
+        <div class="small" id="igText">Instagram: @anwar_moujahid01</div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button class="btn primary" id="whHero">WhatsApp</button>
+          <a class="btn" id="igHero" href="https://instagram.com/anwar_moujahid01" target="_blank" rel="noreferrer">Instagram</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <h3 style="margin:0" id="productsTitle">Products</h3>
+          <div class="small" id="resultCount">—</div>
+        </div>
+
+        <div class="filters">
+          <select id="sort"><option value="recommended">Recommended</option><option value="price_asc">Price: Low → High</option><option value="price_desc">Price: High → Low</option></select>
+          <button class="btn" id="clearFilters">Clear</button>
+        </div>
+
+        <div class="grid" id="offers"></div>
+      </div>
+
+      <div style="height:14px"></div>
+      <div class="card">
+        <h4 style="margin:0">Why pick Anmou?</h4>
+        <ul class="small" style="margin-top:8px">
+          <li>Fresh verified products.</li>
+          <li>Fast delivery via WhatsApp.</li>
+          <li>Clear prices and easy ordering.</li>
+        </ul>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="card contact-card">
+        <h3 style="margin:0">Cart</h3>
+        <div class="small">Selected:</div>
+        <div id="selectedItems" class="small" style="min-height:70px">—</div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn primary" id="contactBtn">Contact via WhatsApp</button>
+          <button class="btn" id="contactIG">Instagram</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h4 style="margin:0">Support</h4>
+        <div class="small" style="margin-top:8px">Available 09:00–22:00 (GMT+1)</div>
+        <div class="small">Phone: +212 771961072</div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>© <span id="year"></span> Anmou — All rights reserved</footer>
+</div>
+
+<div class="float-contact">
+  <a class="circle wh" id="floatWhats" title="WhatsApp">💬</a>
+  <a class="circle ig" id="floatIg" title="Instagram" href="https://instagram.com/anwar_moujahid01" target="_blank">ig</a>
+</div>
+
+<div id="modalRoot" style="display:none"></div>
+
+<script>
+// ---------------- CONFIG & STORAGE ----------------
+const CONFIG = {
+  whatsapp: '212771961072',
+  instagram: 'anwar_moujahid01',
+  defaultOffers: [
+    {id:'steam1', title:'Steam — CS:GO', price:15, category:'Steam', img:'https://via.placeholder.com/600x400?text=CS:GO', desc:'Steam account with CS:GO'},
+    {id:'ps1', title:'PlayStation — FIFA 23', price:20, category:'Playstation', img:'https://via.placeholder.com/600x400?text=FIFA+23', desc:'PS account with FIFA 23'},
+    {id:'pc1', title:'PC Game — Minecraft', price:10, category:'PC', img:'https://via.placeholder.com/600x400?text=Minecraft', desc:'Minecraft for PC'},
+    {id:'topup1', title:'Diamonds — Free Fire', price:5, category:'Topup', img:'https://via.placeholder.com/600x400?text=Diamonds', desc:'Top-up for Free Fire'}
+  ]
+};
+
+function loadOffers(){ return JSON.parse(localStorage.getItem('anmou_offers') || JSON.stringify(CONFIG.defaultOffers)); }
+function saveOffers(list){ localStorage.setItem('anmou_offers', JSON.stringify(list)); }
+function loadOrders(){ return JSON.parse(localStorage.getItem('anmou_orders') || '[]'); }
+function saveOrders(list){ localStorage.setItem('anmou_orders', JSON.stringify(list)); }
+
+// ---------------- STATE ----------------
+let OFFERS = loadOffers();
+let ORDERS = loadOrders();
+let state = { cart: [], lang: 'en' };
+
+// ---------------- HELPERS ----------------
+const q = sel => document.querySelector(sel);
+const qa = sel => Array.from(document.querySelectorAll(sel));
+function formatMoney(n){ return n.toLocaleString(undefined,{style:'currency',currency:'USD'}); }
+function openWhatsAppWith(text){ const url = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`; window.open(url,'_blank'); }
+
+// ---------------- RENDER OFFERS ----------------
+const offersRoot = q('#offers'), selectedRoot = q('#selectedItems'), resultCount = q('#resultCount');
+
+function renderOffers(list){
+  offersRoot.innerHTML = '';
+  if(!list.length){ offersRoot.innerHTML = '<div class="small">No products found.</div>'; resultCount.textContent='0 results'; return; }
+  resultCount.textContent = `${list.length} results`;
+  list.forEach(o=>{
+    const el = document.createElement('div'); el.className = 'offer';
+    el.innerHTML = `
+      <div class="thumb" style="background-image:url('${o.img || ''}');"></div>
+      <div class="meta">
+        <h3>${o.title}</h3>
+        <p class="small">${o.desc || ''}</p>
+        <div style="margin-top:8px"><span class="tag">${o.category}</span></div>
+      </div>
+      <div style="text-align:right">
+        <div class="price">${formatMoney(o.price)}</div>
+        <div style="margin-top:8px">
+          <button class="btn add-btn" data-id="${o.id}">Add</button>
+          <button class="btn primary order-btn" data-id="${o.id}">Order</button>
+        </div>
+      </div>
+    `;
+    offersRoot.appendChild(el);
+  });
+
+  qa('.add-btn').forEach(b=>{
+    b.onclick = e => {
+      const id = e.currentTarget.dataset.id;
+      const p = OFFERS.find(x=>x.id===id);
+      if(!p) return;
+      state.cart.push({ id: p.id, title: p.title, price: p.price });
+      renderCart();
+    };
+  });
+
+  qa('.order-btn').forEach(b=>{
+    b.onclick = e => {
+      const id = e.currentTarget.dataset.id;
+      const p = OFFERS.find(x=>x.id===id);
+      if(!p) return;
+      // Show small modal to optionally set name/email (we save order then open WhatsApp)
+      openOrderModal([p]);
+    };
+  });
+}
+
+// ---------------- CART ----------------
+function renderCart(){
+  if(state.cart.length === 0){ selectedRoot.innerHTML = '<div class="small">—</div>'; return; }
+  selectedRoot.innerHTML = state.cart.map((c,i)=>`<div>${i+1}. ${c.title} — ${formatMoney(c.price)} <button class="btn remove-cart" data-i="${i}">Remove</button></div>`).join('');
+  qa('.remove-cart').forEach(b=> b.onclick = e => { state.cart.splice(parseInt(e.currentTarget.dataset.i,10),1); renderCart(); });
+}
+
+// ---------------- ORDER MODAL (collect optional info, then open WhatsApp and save order) ----------------
+function openOrderModal(items){
+  const modalRoot = q('#modalRoot');
+  const amount = items.reduce((s,i)=>s+(i.price||0),0);
+  const orderId = 'ORD' + Date.now().toString().slice(-6);
+  modalRoot.innerHTML = `
+    <div class="modal-back">
+      <div class="modal">
+        <h3>Order — ${items.length} item(s)</h3>
+        <div class="small">Order ID: <strong>${orderId}</strong></div>
+        <div style="margin-top:8px">${items.map(it=>`<div>${it.title} — ${formatMoney(it.price)}</div>`).join('')}</div>
+        <label style="display:block;margin-top:10px">Your name (optional)</label>
+        <input id="ord_name" placeholder="Name"/>
+        <label style="display:block;margin-top:6px">Email (optional)</label>
+        <input id="ord_email" placeholder="Email"/>
+        <label style="display:block;margin-top:6px">Note (optional)</label>
+        <textarea id="ord_note" rows="3" placeholder="Delivery notes"></textarea>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+          <button class="btn" id="closeModal">Cancel</button>
+          <button class="btn primary" id="sendWA">Send to WhatsApp</button>
+        </div>
+      </div>
+    </div>
+  `;
+  modalRoot.style.display = 'block';
+
+  q('#closeModal').onclick = ()=> { modalRoot.innerHTML = ''; modalRoot.style.display='none'; };
+
+  q('#sendWA').onclick = ()=>{
+    const name = q('#ord_name').value || '';
+    const email = q('#ord_email').value || '';
+    const note = q('#ord_note').value || '';
+
+    // Build message
+    let text = `Hello, I'd like to order (Order ID: ${orderId})%0A`;
+    items.forEach(it => text += `- ${it.title} : ${formatMoney(it.price)}%0A`);
+    if(name) text += `%0AName: ${name}%0A`;
+    if(email) text += `Email: ${email}%0A`;
+    if(note) text += `Note: ${note}%0A`;
+
+    // Save order locally
+    const orderRecord = { id: orderId, items: items.map(x=>({id:x.id,title:x.title,price:x.price})), customer:{name,email}, total: amount, status:'pending', createdAt: new Date().toISOString() };
+    ORDERS.push(orderRecord); saveOrders(ORDERS);
+
+    // Open WhatsApp
+    openWhatsAppWith(text);
+
+    // close modal
+    modalRoot.innerHTML = ''; modalRoot.style.display='none';
+  };
+}
+
+// ---------------- CART CONTACT (send cart) ----------------
+q('#contactBtn').onclick = ()=> {
+  if(state.cart.length === 0){ alert('Please add items first'); return; }
+  openOrderModal(state.cart.slice());
+  state.cart = []; renderCart();
+};
+
+q('#contactIG').onclick = ()=> window.open(`https://instagram.com/${CONFIG.instagram}`, '_blank');
+q('#whHero').onclick = ()=> openWhatsAppWith('Hello! I want to contact Anmou.');
+q('#floatWhats').onclick = ()=> openWhatsAppWith('Hello! I want to contact Anmou.');
+q('#floatIg').href = `https://instagram.com/${CONFIG.instagram}`;
+q('#igHero').href = `https://instagram.com/${CONFIG.instagram}`;
+
+// ---------------- SEARCH & FILTER ----------------
+function applyFilters(){
+  const qv = q('#search').value.trim().toLowerCase();
+  const active = q('#tags .tag.active');
+  const tag = active ? active.dataset.filter : '';
+  let res = OFFERS.filter(o=>{
+    const inQ = qv === '' || (o.title + ' ' + (o.desc||'')).toLowerCase().includes(qv);
+    const inTag = !tag || tag === '' || o.category === tag;
+    return inQ && inTag;
+  });
+  const sort = q('#sort').value;
+  if(sort === 'price_asc') res.sort((a,b)=>a.price-b.price);
+  if(sort === 'price_desc') res.sort((a,b)=>b.price-a.price);
+  renderOffers(res);
+}
+
+q('#filterBtn').addEventListener('click', applyFilters);
+q('#search').addEventListener('keydown', e => { if(e.key === 'Enter') applyFilters(); });
+q('#clearFilters').addEventListener('click', ()=> { q('#search').value=''; qa('#tags .tag').forEach(t=>t.classList.remove('active')); applyFilters(); });
+qa('#tags .tag').forEach(t=> t.addEventListener('click', ()=> { qa('#tags .tag').forEach(x=>x.classList.remove('active')); t.classList.add('active'); applyFilters(); }));
+
+// refresh when admin updates storage in other tab
+window.addEventListener('storage', ev => {
+  if(ev.key === 'anmou_offers'){ OFFERS = loadOffers(); applyFilters(); }
+  if(ev.key === 'anmou_orders'){ ORDERS = loadOrders(); }
+});
+
+// theme toggle
+q('#themeToggle').addEventListener('click', ()=> { document.body.dataset.theme = document.body.dataset.theme === 'dark' ? 'light' : 'dark'; });
+
+// init
+q('#year').textContent = new Date().getFullYear();
+renderOffers(OFFERS);
+renderCart();
+</script>
+</body>
+</html>

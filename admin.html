@@ -1,0 +1,258 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Anmou Admin — Products & Orders</title>
+<style>
+:root{--bg:#0b0d10;--card:#0f1113;--text:#e6eef3;--muted:#9aa3ad;--accent:#6ee7b7;--accent2:#9b6bff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:1000px;margin:24px auto;padding:18px}
+.card{background:var(--card);padding:14px;border-radius:10px;margin-bottom:12px}
+input,textarea,select,button{width:100%;padding:8px;margin-top:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--text)}
+.btn{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#041;border:none;padding:10px;border-radius:8px;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent)}
+.thumb{width:120px;height:80px;background-size:cover;background-position:center;border-radius:6px}
+.actions{display:flex;gap:8px}
+.actions button{flex:1;padding:8px}
+.small{color:var(--muted);font-size:13px}
+.top-controls{display:flex;gap:8px;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Anmou — Admin</h1>
+  <p class="small">Add / edit / delete products. Upload images from device or use a URL. View orders and export to CSV for Excel.</p>
+
+  <div class="card">
+    <h3>Add new product</h3>
+    <input id="prodTitle" placeholder="Title (e.g., Steam — CS:GO)"/>
+    <input id="prodPrice" type="number" placeholder="Price (USD)"/>
+    <textarea id="prodDesc" rows="2" placeholder="Short description"></textarea>
+    <select id="prodCategory"><option value="Steam">Steam</option><option value="Playstation">Playstation / Xbox</option><option value="PC">PC Games</option><option value="Topup">Top-ups</option></select>
+    <label class="small">Upload image (file)</label>
+    <input id="prodImgFile" type="file" accept="image/*"/>
+    <label class="small">Or image URL</label>
+    <input id="prodImgURL" placeholder="https://example.com/image.jpg"/>
+    <div style="display:flex;gap:8px">
+      <button id="addProd" class="btn" style="flex:1">Add Product</button>
+      <button id="clearAll" class="btn" style="flex:1;background:#ff6b6b;color:#fff">Clear All Products</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Products</h3>
+    <div id="productList"></div>
+  </div>
+
+  <div class="card">
+    <h3>Orders</h3>
+    <div class="top-controls">
+      <button id="refreshOrders" class="btn">Refresh Orders</button>
+      <button id="exportOrders" class="btn">Export Orders (CSV)</button>
+      <button id="clearOrders" class="btn" style="background:#ff6b6b;color:#fff">Clear Orders</button>
+    </div>
+    <div id="ordersList" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<script>
+// storage helpers
+function loadOffers(){ return JSON.parse(localStorage.getItem('anmou_offers') || '[]'); }
+function saveOffers(list){ localStorage.setItem('anmou_offers', JSON.stringify(list)); }
+function loadOrders(){ return JSON.parse(localStorage.getItem('anmou_orders') || '[]'); }
+function saveOrders(list){ localStorage.setItem('anmou_orders', JSON.stringify(list)); }
+
+// state
+let OFFERS = loadOffers();
+let ORDERS = loadOrders();
+
+// UI functions
+function renderProducts(){
+  const root = document.getElementById('productList');
+  root.innerHTML = '';
+  if(OFFERS.length === 0){ root.innerHTML = '<div class="small">No products yet.</div>'; return; }
+  OFFERS.forEach((p,i)=>{
+    const div = document.createElement('div'); div.className = 'item';
+    div.innerHTML = `
+      <div class="thumb" style="background-image:url('${p.img || 'https://via.placeholder.com/600x400?text=No+Image'}')"></div>
+      <div style="flex:1">
+        <strong>${p.title}</strong><br><small class="small">${p.desc||''}</small><br><small class="small">Category: ${p.category} — ${p.price}$</small>
+      </div>
+      <div class="actions">
+        <button data-edit="${i}" class="btn">Edit</button>
+        <button data-del="${i}" class="btn" style="background:#ff6b6b;color:#fff">Delete</button>
+      </div>
+    `;
+    root.appendChild(div);
+  });
+
+  // delete
+  Array.from(document.querySelectorAll('[data-del]')).forEach(b=>{
+    b.onclick = e => {
+      const idx = parseInt(e.currentTarget.dataset.del,10);
+      if(!confirm('Delete product?')) return;
+      OFFERS.splice(idx,1); saveOffers(OFFERS); renderProducts();
+    };
+  });
+
+  // edit (prompt-based quick edit)
+  Array.from(document.querySelectorAll('[data-edit]')).forEach(b=>{
+    b.onclick = e => {
+      const idx = parseInt(e.currentTarget.dataset.edit,10);
+      const p = OFFERS[idx];
+      const title = prompt('Title', p.title); if(title === null) return;
+      const priceRaw = prompt('Price (USD)', p.price); if(priceRaw === null) return;
+      const price = parseFloat(priceRaw); if(isNaN(price)){ alert('Invalid price'); return; }
+      const desc = prompt('Description', p.desc || ''); if(desc === null) return;
+      const category = prompt('Category (Steam / Playstation / PC / Topup)', p.category || 'Steam'); if(!category) return;
+      const img = prompt('Image URL (leave to keep current)', p.img || '') || p.img || '';
+      OFFERS[idx] = { id: p.id, title, price, desc, category, img };
+      saveOffers(OFFERS); renderProducts();
+    };
+  });
+}
+
+// file->dataURL
+function fileToDataURL(file, cb){
+  const reader = new FileReader();
+  reader.onload = () => cb(reader.result);
+  reader.readAsDataURL(file);
+}
+
+// add product
+document.getElementById('addProd').addEventListener('click', ()=>{
+  const title = document.getElementById('prodTitle').value.trim();
+  const price = parseFloat(document.getElementById('prodPrice').value || document.getElementById('prodPrice').value);
+  const desc = document.getElementById('prodDesc').value.trim();
+  const category = document.getElementById('prodCategory').value;
+  const fileInput = document.getElementById('prodImgFile');
+  const urlInput = document.getElementById('prodImgURL').value.trim();
+
+  if(!title || isNaN(price) || !desc){ alert('Please fill required fields (title, price, description)'); return; }
+
+  if(fileInput.files && fileInput.files.length > 0){
+    fileToDataURL(fileInput.files[0], dataUrl => {
+      const id = 'prod' + Date.now();
+      OFFERS.push({ id, title, price, desc, category, img: dataUrl });
+      saveOffers(OFFERS); renderProducts();
+      document.getElementById('prodTitle').value=''; document.getElementById('prodPrice').value=''; document.getElementById('prodDesc').value=''; document.getElementById('prodImgFile').value=''; document.getElementById('prodImgURL').value='';
+      alert('Product added');
+    });
+  } else {
+    const id = 'prod' + Date.now();
+    OFFERS.push({ id, title, price, desc, category, img: urlInput || '' });
+    saveOffers(OFFERS); renderProducts();
+    document.getElementById('prodTitle').value=''; document.getElementById('prodPrice').value=''; document.getElementById('prodDesc').value=''; document.getElementById('prodImgURL').value='';
+    alert('Product added');
+  }
+});
+
+// clear all products
+document.getElementById('clearAll').addEventListener('click', ()=>{
+  if(!confirm('Remove ALL products?')) return;
+  OFFERS = []; saveOffers(OFFERS); renderProducts();
+});
+
+// ORDERS UI
+function renderOrders(){
+  ORDERS = loadOrders();
+  const root = document.getElementById('ordersList');
+  root.innerHTML = '';
+  if(!ORDERS.length){ root.innerHTML = '<div class="small">No orders yet.</div>'; return; }
+  ORDERS.slice().reverse().forEach(o=>{
+    const div = document.createElement('div'); div.className = 'item';
+    div.style.alignItems = 'flex-start';
+    div.innerHTML = `
+      <div style="flex:1">
+        <strong>Order: ${o.id}</strong> <small class="small">(${new Date(o.createdAt||'').toLocaleString()})</small><br>
+        <small class="small">Status: ${o.status || 'pending'}</small><br>
+        <small class="small">Customer: ${(o.customer && o.customer.name) ? o.customer.name : '—'} ${(o.customer && o.customer.email) ? '('+o.customer.email+')' : ''}</small>
+        <div style="margin-top:6px">${o.items.map(it=>`<div>${it.title} — ${it.price}$</div>`).join('')}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;min-width:120px">
+        <button data-mark="${o.id}" class="btn">Mark Handled</button>
+        <button data-delorder="${o.id}" class="btn" style="background:#ff6b6b;color:#fff">Delete</button>
+      </div>
+    `;
+    root.appendChild(div);
+  });
+
+  // mark handled
+  Array.from(document.querySelectorAll('[data-mark]')).forEach(b=>{
+    b.onclick = e => {
+      const id = e.currentTarget.dataset.mark;
+      const idx = ORDERS.findIndex(x=>x.id===id);
+      if(idx === -1) return;
+      ORDERS[idx].status = 'handled';
+      saveOrders(ORDERS); renderOrders();
+    };
+  });
+
+  Array.from(document.querySelectorAll('[data-delorder]')).forEach(b=>{
+    b.onclick = e => {
+      const id = e.currentTarget.dataset.delorder;
+      if(!confirm('Delete this order?')) return;
+      ORDERS = ORDERS.filter(x=>x.id !== id); saveOrders(ORDERS); renderOrders();
+    };
+  });
+}
+
+// refresh button
+document.getElementById('refreshOrders').addEventListener('click', renderOrders);
+
+// export orders as CSV
+document.getElementById('exportOrders').addEventListener('click', ()=>{
+  ORDERS = loadOrders();
+  if(!ORDERS.length){ alert('No orders to export'); return; }
+  const rows = ORDERS.map(o => ({
+    id: o.id,
+    createdAt: o.createdAt,
+    status: o.status,
+    total: o.total,
+    name: o.customer ? (o.customer.name || '') : '',
+    email: o.customer ? (o.customer.email || '') : '',
+    items: o.items.map(i=>i.title).join(' | '),
+    note: o.note || ''
+  }));
+  const header = Object.keys(rows[0]).join(',') + '\n';
+  const csv = header + rows.map(r => Object.values(r).map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'anmou_orders.csv'; a.click();
+});
+
+// clear orders
+document.getElementById('clearOrders').addEventListener('click', ()=>{
+  if(!confirm('Clear all orders?')) return;
+  ORDERS = []; saveOrders(ORDERS); renderOrders();
+});
+
+// listen storage changes (when index creates orders)
+window.addEventListener('storage', ev => {
+  if(ev.key === 'anmou_offers'){ OFFERS = loadOffers(); renderProducts(); }
+  if(ev.key === 'anmou_orders'){ ORDERS = loadOrders(); renderOrders(); }
+});
+
+// init
+renderProducts();
+renderOrders();
+</script>
+</body>
+</html>
+
+<script>
+  // كلمة المرور (تقدر تغيّرها)
+  const ADMIN_PASSWORD = "Anou2025"
+
+  // اطلب كلمة المرور عند دخول الصفحة
+  const pass = prompt("Enter admin password:");
+
+  if (pass !== ADMIN_PASSWORD) {
+    alert("Incorrect password!");
+    window.location.href = "index.html"; // يرجع المستخدم للصفحة الرئيسية
+  }
+</script>
